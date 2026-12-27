@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>星芽大陸｜畫裡桃源</title><link rel="icon" href="data:,">
+		<link rel="icon" href="data:,"><title>星芽大陸｜畫裡桃源</title><link rel="icon" href="data:,">
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -115,12 +115,49 @@ body{background:#091728;touch-action:none;overscroll-behavior:none;color:#ffefcf
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="index.js"></script>
+		<style>
+@font-face{font-family:ink;src:url(brush.ttf)}
+@font-face{font-family:song;src:url(serif.ttf)}
+#front{position:fixed;inset:0;z-index:5;display:flex;align-items:center;color:#fff1cb;background:linear-gradient(90deg,#010b22dd 0%,#02143977 29%,transparent 61%),url(dawn.png) 65% 42%/cover;transition:opacity .45s}
+#front:before{content:'';position:absolute;inset:2.4vh 1.5vw;border:1px solid #ffd77b62;pointer-events:none;mask-image:linear-gradient(100deg,black,transparent 67%)}
+#front section{position:relative;width:41vw;text-align:center;margin-left:3vw}
+#front h1{font:normal 9.4vw/1.3 ink,song,serif;color:#fff6d5;margin:0;filter:drop-shadow(0 3px 8px #030d29);background:linear-gradient(#fff7cf 32%,#f9d076 65%,#cb8342 88%);background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
+#front p{font:normal 2.2vw/1.2 song,serif;letter-spacing:.65em;text-indent:.65em;display:flex;align-items:center;justify-content:center;gap:1vw;margin:0 auto 6vh;text-shadow:0 2px 6px #021534}
+#front p:before,#front p:after{content:'';width:7vw;height:1px;background:linear-gradient(90deg,transparent,#ffdb93)}
+#front p:after{transform:rotate(180deg)}
+#front button{cursor:pointer;font:normal clamp(15px,1.82vw,32px) song,serif;letter-spacing:.14em;background:#061734bf;color:#ffeac1;min-height:40px;height:8.7vh;padding:0 1vw;border:1px solid #eac277aa;border-radius:4px;touch-action:manipulation}
+#front #begin{display:block;width:30vw;margin:auto auto 1.7vh;background:linear-gradient(120deg,#ba732b,#ffdfa0 42%,#f1ba62 76%,#ba732b);box-shadow:inset 0 0 0 3px #66381970,0 0 22px #fabe5244;border:1px solid #ffedac;color:#281708;font-size:clamp(18px,2.23vw,40px);letter-spacing:.28em;text-indent:.28em;height:10vh}
+#front nav{display:flex;gap:1vw;width:30vw;margin:auto}#front nav button{flex:1;letter-spacing:.04em;font-size:clamp(14px,1.57vw,28px)}
+#front button:hover{filter:brightness(1.22);border-color:#fff0be}
+#front button:active{transform:scale(.97)}
+#front button:disabled{cursor:wait;opacity:.55}
+#front #meter{background:#ffdb89;height:2px;position:absolute;bottom:0;left:0;box-shadow:0 0 8px gold;transition:width .2s}
+#status{z-index:0}#status-notice{position:fixed;bottom:0;left:0;z-index:8}
+@media(max-aspect-ratio:3/2){#front{background-position:62% center}#front section{margin-left:2vw}#front #begin,#front nav{width:35vw}}
+</style>
+<div id="front"><section><h1>星芽大陸</h1><p>七星歸途</p><button disabled id="begin" data-play="world">載入中</button><nav><button disabled data-play="hall">藏書樓</button><button disabled data-play="help">玩法說明</button></nav></section><div id="meter"></div></div>
+<script>
+const front=document.querySelector('#front'),begin=document.querySelector('#begin'),meter=document.querySelector('#meter');
+const poll=setInterval(()=>{if(!window.starReady)return;clearInterval(poll);meter.remove();begin.textContent='進入世界';front.querySelectorAll('button').forEach(b=>{b.disabled=false;b.onclick=()=>{window.starAction=b.dataset.play;front.style.opacity=0;front.style.pointerEvents='none';document.querySelector('canvas').focus();setTimeout(()=>front.remove(),500)}})},80)
+</script>
+<script src="index.js"></script>
 		<script>
 const cv=document.getElementById('canvas');
-function fit(){let scale=Math.min(devicePixelRatio,1440/innerWidth,900/innerHeight);cv.width=Math.round(innerWidth*scale);cv.height=Math.round(innerHeight*scale)}
+let level=1;window.starMode=0;
+try{window.starMode=Number(localStorage.getItem('starQuality'))||0}catch{}
+function fit(){
+ const tab=navigator.maxTouchPoints>0&&Math.max(screen.width,screen.height,innerWidth)>=1000;
+ const ix=window.starMode===1?2:window.starMode===2?0:level;
+ const cap=(tab?[1344,1792,2048]:[1152,1440,1728])[ix];
+ const scale=Math.min(devicePixelRatio,cap/Math.max(innerWidth,innerHeight));
+ const x=Math.round(innerWidth*scale),y=Math.round(innerHeight*scale);
+ if(cv.width!==x||cv.height!==y){cv.width=x;cv.height=y}
+}
+window.starQuality=mode=>{window.starMode=mode;level=1;try{localStorage.setItem('starQuality',mode)}catch{}fit()}
+window.starStep=step=>{level=Math.max(0,Math.min(2,level+step));fit()}
+
 fit();window.addEventListener('resize',fit);document.addEventListener('contextmenu',e=>e.preventDefault());
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":21168776,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"mainPack":"dusk.pck","executable":"index","experimentalVK":false,"fileSizes":{"dusk.pck":21414492,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -158,7 +195,7 @@ const engine = new Engine(GODOT_CONFIG);
 		});
 	}
 
-	function displayFailureNotice(err) {
+	function displayFailureNotice(err) {front.remove();
 		console.error(err);
 		if (err instanceof Error) {
 			setStatusNotice(err.message);
@@ -211,7 +248,7 @@ const engine = new Engine(GODOT_CONFIG);
 		engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
-					statusProgress.value = current;
+					meter.style.width=(current/total*100)+"%";begin.textContent="載入 "+Math.floor(current/total*100)+"%";statusProgress.value=current;
 					statusProgress.max = total;
 				} else {
 					statusProgress.removeAttribute('value');
@@ -226,5 +263,6 @@ const engine = new Engine(GODOT_CONFIG);
 		</script>
 	</body>
 </html>
+
 
 
